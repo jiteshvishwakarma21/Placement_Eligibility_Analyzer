@@ -78,6 +78,10 @@ def read_csv_file(filename, required_columns):
                     if isinstance(row[key], str):
                         row[key] = row[key].strip()
 
+                # Remember the original line number so later
+                # validation messages point to the right CSV row
+                row["row_number"] = row_number
+
                 data.append(row)
 
     except FileNotFoundError:
@@ -142,14 +146,18 @@ def validate_records(records, record_type):
     else:
         raise ValueError("Invalid record type.")
 
-    for row_number, record in enumerate(records, start=2):
+    for position, record in enumerate(records, start=2):
 
         if not isinstance(record, dict):
+            row_number = position
             print(
                 f"Invalid {record_type} row {row_number}: "
                 "Invalid record format."
             )
             continue
+
+        # Use the line number recorded by read_csv_file when available
+        row_number = record.get("row_number", position)
 
         record_id = record.get(id_column)
 
@@ -531,6 +539,22 @@ def display_scoring_formula():
 # ==========================================
 
 def display_skills(category, level=0):
+    """
+    Recursively print nested skill categories with indentation.
+
+    Base case: when `category` is an empty dictionary (a skill with no
+    sub-skills), the loop body never runs, so no further recursive call
+    is made and the function returns. Every recursive call receives a
+    smaller, more deeply nested dictionary, so each branch eventually
+    reaches this base case.
+
+    Without a base case the function would keep calling itself until
+    Python raised RecursionError (CPython does not perform tail-call
+    optimisation; see sys.getrecursionlimit()).
+    """
+
+    if not isinstance(category, dict) or not category:
+        return  # Base case: nothing left to display
 
     for skill, subskills in category.items():
 
@@ -542,6 +566,30 @@ def display_skills(category, level=0):
                 subskills,
                 level + 1
             )
+
+
+def count_skills(category):
+    """
+    Recursively count every skill at every level of nesting.
+
+    Base case: an empty dictionary (or a non-dictionary value) contains
+    no skills, so the function returns 0 without recursing.
+
+    Recursive case: each key counts as 1 skill, plus the number of
+    skills nested beneath it.
+
+    Example: {"Programming": {"Python": {"FastAPI": {}}}} -> 3
+    """
+
+    if not isinstance(category, dict) or not category:
+        return 0  # Base case
+
+    total = 0
+
+    for subskills in category.values():
+        total += 1 + count_skills(subskills)
+
+    return total
 
 
 # ==========================================
@@ -643,7 +691,7 @@ def run_recursion_tests():
 
         display_skills(category)
 
-        print("Demonstration completed.")
+        print("Total skills counted:", count_skills(category))
 
     print("\nAll recursion demonstrations completed.")
 
@@ -699,6 +747,7 @@ def main():
     # Display nested skill categories
     print("\n========== NESTED SKILL CATEGORIES ==========")
     display_skills(skill_categories)
+    print("Total skills counted:", count_skills(skill_categories))
 
     # Run recursion demonstrations
     run_recursion_tests()

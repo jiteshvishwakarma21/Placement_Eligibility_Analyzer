@@ -15,10 +15,10 @@ AI was used as a development and learning assistant. The final implementation wa
 | 3 | Skill normalization | Assistance in designing case-insensitive skill comparison. | Skill normalization was checked through automated unit tests. |
 | 4 | Eligibility calculation | Assistance in implementing programme, CGPA, and skill checks. | Eligibility results were examined using the sample records. |
 | 5 | Skill-match scoring | Assistance in defining a percentage-based scoring formula. | The formula and a worked example were documented in scoring_formula.md. |
-| 6 | Recursive function | Assistance in implementing recursive traversal of nested skill categories. | Empty, single-child, multiple-branch, and deeply nested recursion cases were tested. |
+| 6 | Recursive function | Assistance in implementing recursive traversal of nested skill categories. | Added `count_skills` so recursion tests check exact counts (0, 2, 9, 5) instead of only checking that the function returns. Base case documented in docstrings and README. |
 | 7 | Error handling | Assistance in handling missing files, invalid values, and malformed CSV records. | Validation scenarios were tested through the unit test suite. |
-| 8 | Automated testing | Assistance in preparing Python unittest cases. | Executed `python3 -m unittest test_main -v`; all 23 tests passed. |
-| 9 | Claim verification | Assistance in examining the five technical claims identified in the assignment. | Findings and verification limitations were documented in claim_verification.md. |
+| 8 | Automated testing | Assistance in preparing Python unittest cases. | Executed `python3 -m unittest test_main -v`; all 26 tests passed. |
+| 9 | Claim verification | Assistance in examining the seven recruiter claims in the assignment. | An AI review found that two claims (tail-call optimisation and `sys.setrecursionlimit`) were missing and that claim 5 had been reworded. All seven claims are now quoted exactly and checked against official docs, PyPI lookups and executed checks in claim_verification.md. |
 | 10 | Documentation | Assistance in preparing the scoring explanation and verification records. | Documentation files were reviewed for consistency with the implementation. |
 
 ## 3. Automated Testing Evidence
@@ -29,7 +29,7 @@ The following command was used to execute the automated tests:
 python3 -m unittest test_main -v
 ```
 
-**Recorded result: 23 tests passed successfully.**
+**Recorded result: 26 tests passed successfully.**
 
 The test suite covered:
 
@@ -46,10 +46,8 @@ The test suite covered:
 - Duplicate CSV column names.
 - Malformed CSV rows containing extra values.
 - CSV report generation.
-- Empty recursion.
-- Nested recursion.
-- Multiple recursion branches.
-- Deep recursion.
+- Correct original row numbers in validation messages.
+- Recursion: empty category (count 0, no output), single child (2), multiple branches (9), deep nesting (5), and exact indented display output.
 
 The test results were observed in the terminal during development.
 
@@ -88,9 +86,9 @@ Only the expected import confirmation was displayed, without automatically execu
 
 ## 5. Technical Claim Verification
 
-Five technical claims specified in the assignment were examined and documented in `claim_verification.md`.
+All seven recruiter claims in the assignment were examined and documented in `claim_verification.md`.
 
-The verification document distinguishes between unsupported claims, claims contradicted by documented APIs, and claims that could not be conclusively verified.
+Results: four claims are fictional (RecursiveListOptimizer, ECI-Ω, `csv.smart_read`, SkillGraph-PY), one is unsupported (NPER), one is false (tail-call optimisation), and one is supported (`sys.setrecursionlimit()`). The document also explains why the 99.7% accuracy figure cannot be tested as stated.
 
 The conclusions are limited to the evidence and references documented in that file.
 

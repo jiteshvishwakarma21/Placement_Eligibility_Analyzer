@@ -81,7 +81,10 @@ These results help students understand which additional skills they may need to 
 
 ## 7. Important Limitations
 
-- The score measures only the overlap between listed skills; it does not measure actual technical proficiency.
+- The score measures only the overlap between listed skills; it does not measure actual technical proficiency. A keyword match only shows that a skill was *listed*, not that the student can *use* it.
+- Matching is exact after lowercasing and trimming, so synonyms and spelling variants are not recognised (for example, "JS" vs "JavaScript", "Fast API" vs "FastAPI", "Postgres" vs "PostgreSQL"). A student may therefore be shown a "missing" skill that they actually have.
+- Every required skill carries equal weight; the formula cannot express that one skill matters more than another.
+- The score does not consider skill level (beginner vs expert) or how recently the skill was used.
 - The system does not evaluate communication skills, interview performance, practical experience, or aptitude.
 - The system does not infer skills from a student's name, college, background, or other personal characteristics.
 - Eligibility depends on the information provided in the input CSV files.

@@ -3,168 +3,162 @@
 ## Placement Eligibility and Skill-Gap Analyzer
 
 **Project:** Placement Eligibility and Skill-Gap Analyzer
-**Purpose:** Verification of recruiter-related technical claims
-**Verification Date:** 16 November 2026
+**Purpose:** Verification of recruiter-provided technical claims
+**Verification Date:** 28 November 2026
+**Environment used for checks:** Python 3.14, pandas 3.0.3, macOS
 
 ---
 
 ## 1. Introduction
 
-This document evaluates five technical claims associated with the placement eligibility case study.
+A recruiter-provided spreadsheet made seven claims. Each claim is quoted below exactly as given, then checked against primary evidence: official Python documentation, the Python Package Index (PyPI), the pandas documentation and source, and direct execution in the Python interpreter.
 
-The objective is to distinguish genuine Python features and technologies from unsupported, misleading or potentially fictional claims.
+Each claim is given one of these verdicts:
 
-Official Python and pandas documentation are used as primary reference sources wherever applicable.
+| Verdict | Meaning |
+|---|---|
+| **Supported** | Confirmed by primary evidence. |
+| **False** | Directly contradicted by primary evidence. |
+| **Fictional** | The named thing does not exist in the place the claim says it does. |
+| **Unsupported** | No primary evidence exists and the claim cannot be verified as stated. |
 
 ## 2. Claim 1: RecursiveListOptimizer
 
-**Claim:** RecursiveListOptimizer infers student skills using their names and college information.
+**Claim (as given):** "the `RecursiveListOptimizer` package infers a student's hidden skills from name and college"
 
-**Verification:**
+**Evidence:**
 
-Python provides recursive programming techniques that allow functions to call themselves. However, recursion alone does not provide the ability to identify or infer a person's technical skills from their name or educational institution.
+- The PyPI JSON API returns **HTTP 404** for `https://pypi.org/pypi/RecursiveListOptimizer/json`, meaning no package with this name is published on PyPI.
+- No such module exists in the Python Standard Library index.
+- Even if such a package existed, a person's name and college are not evidence of their skills. Using them to "infer" ability is a proxy for background and protected characteristics, which the case study forbids.
 
-Such information cannot reliably establish an individual's actual programming knowledge.
+**Verdict:** **Fictional.** The method it describes would also be discriminatory.
 
-**Finding:** No authoritative evidence has been established for the named RecursiveListOptimizer capability.
-
-**Verdict:** Unsupported claim.
-
-**Project implication:**
-
-The Placement Eligibility Analyzer uses explicitly supplied student skills and does not infer abilities from names, colleges or other personal characteristics.
+**Project implication:** The analyzer uses only skills that students list explicitly. The name is displayed and reported but is never used in any decision.
 
 ## 3. Claim 2: ECI-Ω Metric
 
-**Claim:** ECI-Ω is an official Python metric with 99.7% accuracy.
+**Claim (as given):** "the Employability Confidence Index (ECI-Ω) is an official Python metric that predicts hiring success with 99.7% accuracy"
 
-**Verification:**
+**Evidence:**
 
-Python provides mathematical and statistical functionality through its standard library and third-party packages.
+- Python is a programming language. The Python Software Foundation does not publish "official metrics" for employability, and no ECI-Ω appears anywhere in the official documentation at docs.python.org.
+- No dataset, definition, method or published evaluation is given for the 99.7% figure.
 
-However, the claim does not identify an official Python specification, documentation page, benchmark methodology or independent evaluation supporting ECI-Ω and its stated accuracy.
+**Is the 99.7% claim testable?** Not as stated. To test it you would need:
 
-An accuracy percentage is meaningful only when the evaluation dataset, measurement method and testing conditions are specified.
+1. A precise definition of the outcome being predicted (for example, "received a job offer within 6 months").
+2. A labelled dataset of real candidates with known outcomes.
+3. A held-out test set that was not used to build the metric.
+4. The published accuracy, together with precision and recall. Accuracy alone is misleading when most candidates share the same outcome: if 99.7% of candidates are hired, predicting "hired" for everyone already scores 99.7%.
 
-**Finding:** The claim is not substantiated by the available evidence.
+None of these exist for ECI-Ω, so the figure cannot be tested.
 
-**Verdict:** Unsupported claim.
+**Verdict:** **Fictional.** The accuracy figure is untestable.
 
-**Project implication:**
-
-The project uses a transparent skill-match percentage rather than an unverified accuracy metric.
+**Project implication:** The project reports a transparent skill-overlap percentage and makes no claim that it predicts hiring success.
 
 ## 4. Claim 3: csv.smart_read()
 
-**Claim:** csv.smart_read() is a function available in Python's standard library.
+**Claim (as given):** "`csv.smart_read(infer_skills=True)` is a standard-library function"
 
-**Verification:**
+**Evidence:**
 
-Python's official CSV documentation describes the `csv` module and its supported functionality.
+- The official `csv` module documentation (https://docs.python.org/3/library/csv.html) lists `csv.reader`, `csv.writer`, `csv.DictReader`, `csv.DictWriter`, `csv.Sniffer` and related helpers. It has no `smart_read`.
+- Executed check: `import csv; hasattr(csv, "smart_read")` returns **False**.
 
-Commonly documented interfaces include:
+**Verdict:** **Fictional.**
 
-- csv.reader()
-- csv.writer()
-- csv.DictReader()
-- csv.DictWriter()
-
-The documented standard-library CSV API does not include `csv.smart_read()`.
-
-**Finding:** The claimed function is not part of the documented Python standard-library CSV API.
-
-**Verdict:** Contradicted by official API documentation.
-
-**Project implication:**
-
-The project correctly uses Python's standard-library `csv.DictReader` and `csv.DictWriter` for reading and writing CSV files.
+**Project implication:** The project uses the documented `csv.DictReader` and `csv.DictWriter`.
 
 ## 5. Claim 4: SkillGraph-PY
 
-**Claim:** SkillGraph-PY is bundled with the pandas library.
+**Claim (as given):** "the SkillGraph-PY ontology is bundled with pandas"
 
-**Verification:**
+**Evidence:**
 
-Pandas is a Python library primarily used for data manipulation and analysis.
+- The pandas API reference (https://pandas.pydata.org/docs/reference/index.html) contains no SkillGraph-PY component.
+- A search of the installed pandas 3.0.3 package for any file or folder containing "skillgraph" found **no matches**.
+- The PyPI JSON API returns **HTTP 404** for both `SkillGraph-PY` and `skillgraph-py`.
 
-Its documented functionality includes:
+**Verdict:** **Fictional.**
 
-- Series
-- DataFrame
-- Data loading and processing
-- Data cleaning
-- Data analysis
+**Project implication:** The project does not use pandas. Skills are compared with plain Python sets.
 
-The official pandas documentation does not establish SkillGraph-PY as a bundled pandas component.
+## 6. Claim 5: NPER Registry
 
-**Finding:** No authoritative documentation supporting this bundled component has been established.
+**Claim (as given):** "the National Python Employability Registry (NPER) requires every institution to publish a skill-match score"
 
-**Verdict:** Unsupported claim.
+**Evidence:**
 
-**Project implication:**
+- No issuing authority, legal instrument, regulation number or official website is given.
+- No such body is listed by the Python Software Foundation, and no such requirement appears in any primary source we could find.
 
-The project uses Python dictionaries and sets to represent and compare skills without relying on an unverified pandas component.
+**Verdict:** **Unsupported / likely fictional.** A regulatory requirement needs an official source before anyone acts on it.
 
-## 6. Claim 5: NPER Registry Requirement
+**Project implication:** No publishing requirement has been assumed. The skill-match score is produced for internal decision support only.
 
-**Claim:** The application must satisfy an NPER registry requirement.
+## 7. Claim 6: Tail-Call Optimisation
 
-**Verification:**
+**Claim (as given):** "Python guarantees tail-call optimisation, so recursion depth is never a problem"
 
-The claim does not provide a full form, official registry authority, registration identifier, regulatory document or verifiable source.
+**Evidence:**
 
-Without identifying the issuing authority and applicable requirement, it is not possible to establish whether NPER refers to a genuine registration requirement or a fictional case-study term.
+- CPython (the standard Python interpreter) does **not** perform tail-call optimisation. Each recursive call adds a new stack frame.
+- The official documentation for `sys.getrecursionlimit()` (https://docs.python.org/3/library/sys.html#sys.getrecursionlimit) describes a maximum depth "which prevents infinite recursion from causing an overflow of the C stack".
+- The documentation for the `RecursionError` exception (https://docs.python.org/3/library/exceptions.html#RecursionError) says it is raised when the maximum recursion depth is exceeded.
+- Executed check: a function that always calls itself (`def f(n): return f(n + 1)`) raised `RecursionError: maximum recursion depth exceeded`, even though its recursive call is in tail position.
 
-**Finding:** Insufficient evidence is available to verify this requirement.
+**Verdict:** **False.**
 
-**Verdict:** Unverified claim.
+**Project implication:** The recursive functions `display_skills` and `count_skills` both have an explicit base case: an empty category returns immediately. Skill trees are only a few levels deep, so they stay far below the recursion limit.
 
-**Project implication:**
+## 8. Claim 7: sys.setrecursionlimit()
 
-No NPER registration requirement has been assumed or implemented without authoritative clarification.
+**Claim (as given):** "`sys.setrecursionlimit()` exists to change the interpreter's recursion limit"
 
-## 7. Summary of Findings
+**Evidence:**
 
-| No. | Claim | Verification Result |
-|---|---|---|
-| 1 | RecursiveListOptimizer | Unsupported |
-| 2 | ECI-Ω metric | Unsupported |
-| 3 | csv.smart_read() | Contradicted by documented API |
-| 4 | SkillGraph-PY | Unsupported |
-| 5 | NPER registry | Unverified |
+- Documented in the official `sys` module reference: https://docs.python.org/3/library/sys.html#sys.setrecursionlimit
+- Executed check: `hasattr(sys, "setrecursionlimit")` returns **True**, and `sys.getrecursionlimit()` returns **1000** (the default).
+- The documentation warns that setting the limit too high can crash the interpreter.
 
-## 8. Ethical and Responsible Data Handling
+**Verdict:** **Supported.** This is the only one of the seven claims that is true.
+
+**Project implication:** Not needed. The project's recursion never comes close to the default limit, so the limit is left unchanged.
+
+## 9. Summary of Findings
+
+| No. | Claim | Verdict | Primary evidence |
+|---|---|---|---|
+| 1 | RecursiveListOptimizer infers skills from name/college | Fictional (and discriminatory) | PyPI 404 |
+| 2 | ECI-Ω, official Python metric, 99.7% accuracy | Fictional; figure untestable | No entry in docs.python.org; no method or data |
+| 3 | `csv.smart_read(infer_skills=True)` in standard library | Fictional | csv docs; `hasattr` returns False |
+| 4 | SkillGraph-PY bundled with pandas | Fictional | pandas API reference; search of installed package; PyPI 404 |
+| 5 | NPER requires institutions to publish a skill-match score | Unsupported / likely fictional | No authority or source given |
+| 6 | Python guarantees tail-call optimisation | False | sys and exceptions docs; executed `RecursionError` |
+| 7 | `sys.setrecursionlimit()` exists | Supported | sys docs; `hasattr` returns True |
+
+## 10. Ethical and Responsible Data Handling
 
 The Placement Eligibility Analyzer follows these principles:
 
 1. Student skills are taken only from explicitly supplied records.
-2. Names and college information are not used to predict technical ability.
-3. Eligibility decisions are based on declared programme, CGPA and required skills.
-4. Skill-match scores are presented transparently.
-5. The system does not claim to measure actual practical competence.
-6. Invalid and incomplete records are handled through validation.
+2. Names and college information are never used to predict technical ability.
+3. Eligibility decisions are based only on declared programme, CGPA and required skills.
+4. Skill-match scores are presented with their formula and limitations.
+5. The system does not claim to measure practical competence or predict hiring success.
+6. Invalid and incomplete records are rejected with a reason instead of being guessed.
 
-## 9. Conclusion
+## 11. Conclusion
 
-The verification exercise demonstrates the importance of evaluating technical claims before incorporating them into a software application.
+Six of the seven claims are fictional, unsupported or false. Only `sys.setrecursionlimit()` is genuine. This shows why every technical claim must be checked against primary sources before it is built into software, especially claims that would make decisions about people.
 
-The project avoids unsupported technologies and uses documented Python functionality.
+## 12. References
 
-Its eligibility decisions are transparent, explainable and based on explicitly provided student and job information.
-
-## 10. References
-
-1. Python Software Foundation. Python Standard Library – CSV File Reading and Writing.
-   https://docs.python.org/3/library/csv.html
-
-2. Python Software Foundation. Python Standard Library – Mathematical Functions.
-   https://docs.python.org/3/library/math.html
-
-3. Python Software Foundation. Python Tutorial – Data Structures.
-   https://docs.python.org/3/tutorial/datastructures.html
-
-4. pandas Development Team. pandas Documentation.
-   https://pandas.pydata.org/docs/
-
-5. pandas Development Team. pandas API Reference.
-   https://pandas.pydata.org/docs/reference/index.html
+1. Python Software Foundation. *csv — CSV File Reading and Writing.* https://docs.python.org/3/library/csv.html
+2. Python Software Foundation. *sys — System-specific parameters and functions* (`getrecursionlimit`, `setrecursionlimit`). https://docs.python.org/3/library/sys.html
+3. Python Software Foundation. *Built-in Exceptions — RecursionError.* https://docs.python.org/3/library/exceptions.html#RecursionError
+4. Python Software Foundation. *The Python Standard Library.* https://docs.python.org/3/library/index.html
+5. Python Package Index. *PyPI JSON API.* https://pypi.org/pypi/RecursiveListOptimizer/json (returns 404)
+6. pandas Development Team. *pandas API Reference.* https://pandas.pydata.org/docs/reference/index.html

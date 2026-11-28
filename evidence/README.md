@@ -22,7 +22,7 @@ This folder contains screenshots documenting the execution, testing, report gene
 | 02_unit_test_results_2.png | Automated test results – Part 2 |
 | 02_unit_test_results_3.png | Automated test results – Part 3 |
 
-All 23 automated tests passed.
+All 26 automated tests passed.
 
 ## 3. Generated Report
 
@@ -49,7 +49,7 @@ All 23 automated tests passed.
 - Student-job comparisons: 15
 - Eligible comparisons: 5
 - Not eligible comparisons: 10
-- Automated tests passed: 23
+- Automated tests passed: 26
 - Evidence screenshots: 13
 
 All screenshots represent results captured during local project execution.

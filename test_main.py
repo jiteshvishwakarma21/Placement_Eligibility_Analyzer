@@ -10,8 +10,12 @@ from main import (
     validate_records,
     read_csv_file,
     generate_report,
-    display_skills
+    display_skills,
+    count_skills
 )
+
+import io
+from contextlib import redirect_stdout
 
 
 class TestPlacementEligibilityAnalyzer(unittest.TestCase):
@@ -295,10 +299,16 @@ class TestPlacementEligibilityAnalyzer(unittest.TestCase):
 
                 os.chdir(original_directory)
 
-    # Test 17: Recursive function handles empty dictionary
+    # Test 17: Empty category hits the base case immediately
     def test_empty_recursion(self):
 
-        self.assertIsNone(display_skills({}))
+        self.assertEqual(count_skills({}), 0)
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            display_skills({})
+
+        self.assertEqual(output.getvalue(), "")
 
     # Test 18: Recursive function handles nested dictionaries
     def test_nested_recursion(self):
@@ -311,7 +321,7 @@ class TestPlacementEligibilityAnalyzer(unittest.TestCase):
             }
         }
 
-        self.assertIsNone(display_skills(category))
+        self.assertEqual(count_skills(category), 3)
 
 
     # Test 19: Malformed CSV row with extra values
@@ -430,7 +440,7 @@ class TestPlacementEligibilityAnalyzer(unittest.TestCase):
             }
         }
 
-        self.assertIsNone(display_skills(category))
+        self.assertEqual(count_skills(category), 9)
 
     # Test 23: Recursive function with deeper nesting
     def test_deep_recursion(self):
@@ -447,7 +457,58 @@ class TestPlacementEligibilityAnalyzer(unittest.TestCase):
             }
         }
 
-        self.assertIsNone(display_skills(category))
+        self.assertEqual(count_skills(category), 5)
+
+    # Test 24: Single child category
+    def test_single_child_recursion(self):
+
+        category = {"Programming": {"Python": {}}}
+
+        self.assertEqual(count_skills(category), 2)
+
+    # Test 25: Display output shows correct indentation per level
+    def test_display_indentation(self):
+
+        category = {
+            "Programming": {
+                "Python": {
+                    "FastAPI": {}
+                }
+            }
+        }
+
+        output = io.StringIO()
+        with redirect_stdout(output):
+            display_skills(category)
+
+        self.assertEqual(
+            output.getvalue(),
+            "- Programming\n  - Python\n    - FastAPI\n"
+        )
+
+    # Test 26: Validation messages report the original CSV row
+    def test_validation_reports_original_row_number(self):
+
+        with tempfile.TemporaryDirectory() as folder:
+
+            filename = os.path.join(folder, "students.csv")
+
+            with open(filename, "w", newline="") as file:
+                file.write("student_id,name,programme,cgpa,skills\n")
+                file.write("101,Rahul,MCA,8.5,Python\n")
+                file.write("102,Priya,MCA,7.8,Python,Extra\n")
+                file.write("103,Aman,MCA,abc,Python\n")
+
+            columns = ["student_id", "name", "programme", "cgpa", "skills"]
+
+            output = io.StringIO()
+            with redirect_stdout(output):
+                records = read_csv_file(filename, columns)
+                valid = validate_records(records, "student")
+
+        self.assertEqual(len(valid), 1)
+        self.assertIn("Invalid student row 4", output.getvalue())
+
 
 if __name__ == "__main__":
 

@@ -45,7 +45,8 @@ Placement_Eligibility_Analyzer/
 ├── claim_verification.md
 ├── scoring_formula.md
 ├── AI_Verification_Log.md
-└── README.md
+├── README.md
+└── evidence/            # Screenshots of execution, tests and report
 ```
 
 ## 5. Input Files
@@ -59,7 +60,7 @@ Contains student information.
 | student_id | Unique student identifier |
 | name | Student name |
 | programme | Academic programme |
-| cgpa | Student CGPA |
+| cgpa | Student CGPA on a 0–10 scale |
 | skills | Semicolon-separated skills |
 
 Example:
@@ -80,7 +81,7 @@ Contains job requirements.
 | company | Company name |
 | role | Job role |
 | programme | Required academic programme |
-| min_cgpa | Minimum required CGPA |
+| min_cgpa | Minimum required CGPA on a 0–10 scale |
 | required_skills | Semicolon-separated required skills |
 
 Example:
@@ -127,10 +128,10 @@ No external Python packages are required for the core application.
 ### Step 1: Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone <repository-url>
 ```
 
-Replace the placeholder with the actual repository URL.
+Replace `<repository-url>` with this project's GitHub repository URL, or simply copy the project folder.
 
 ### Step 2: Open the Project Folder
 
@@ -156,7 +157,7 @@ Run the test suite using:
 python3 -m unittest test_main -v
 ```
 
-**Development test result:** All 18 tests passed during the recorded test run.
+**Development test result:** All 26 tests passed during the recorded test run.
 
 The tests cover:
 
@@ -169,7 +170,8 @@ The tests cover:
 - Missing CSV files and columns.
 - Invalid numeric values.
 - Report generation.
-- Recursive function behaviour.
+- Correct CSV row numbers in validation messages.
+- Recursive skill counting and display (empty, single child, multiple branches, deep nesting).
 
 ## 10. Output File
 
@@ -199,27 +201,40 @@ The application includes validation for:
 - Invalid CGPA values.
 - CGPA values outside the accepted range.
 - Duplicate student IDs.
-- Malformed CSV records.
+- Malformed CSV records (extra values, empty files, duplicate columns).
+
+Validation messages report the original line number in the CSV file, so faulty rows are easy to find.
+
+**Academic score scale:** The project uses CGPA on a 0–10 scale only. Percentage marks (for example, 85%) are rejected as out of range rather than silently converted, because converting between percentage and CGPA differs from one university to another.
 
 These checks help prevent incorrect or incomplete records from being processed.
 
 ## 12. Recursive Function
 
-The project demonstrates recursion through a function that displays nested skill categories.
+The project uses two recursive functions on nested skill categories (for example, Programming → Python → FastAPI):
 
-It includes demonstrations of:
+- `display_skills(category, level)` prints the tree with indentation.
+- `count_skills(category)` returns the total number of skills at every level.
 
-- Empty input.
-- A single nested child.
-- Multiple nested levels.
+**Base case:** when a category is an empty dictionary (a skill with no sub-skills), the function stops without calling itself again. `count_skills` returns 0 and `display_skills` prints nothing. Each recursive call works on a smaller, nested dictionary, so every branch eventually reaches the base case.
 
-The recursion examples help demonstrate how a function can call itself to process nested structures.
+**Without a base case**, the function would keep calling itself until Python raised `RecursionError`. Python does not perform tail-call optimisation, and the default recursion limit is about 1000 calls (`sys.getrecursionlimit()`).
+
+Tested cases:
+
+| Case | Example | Expected count |
+|---|---|---|
+| Empty category | `{}` | 0 |
+| Single child | Programming → Python | 2 |
+| Multiple branches | Programming and Database trees | 9 |
+| Deep nesting | Programming → Python → Web Development → Backend → FastAPI | 5 |
 
 ## 13. Ethical Considerations and Limitations
 
 - The system uses only the information provided in the input files.
 - It does not infer skills from student names, colleges, or personal backgrounds.
-- Skill-match scores do not represent verified technical proficiency.
+- Skill-match scores do not represent verified technical proficiency. A keyword match only shows that a skill was listed, not that the student can use it.
+- Exact keyword matching misses synonyms and spelling variants (for example, "JS" vs "JavaScript", or "Fast API" vs "FastAPI").
 - Eligibility results depend on the accuracy of the supplied information.
 - The application is a decision-support tool, not a replacement for human recruitment decisions.
 
@@ -230,7 +245,7 @@ The following files provide further details:
 | File | Purpose |
 |---|---|
 | `scoring_formula.md` | Scoring formula and eligibility logic |
-| `claim_verification.md` | Verification of technical claims |
+| `claim_verification.md` | Verification of all seven recruiter claims |
 | `AI_Verification_Log.md` | Record of AI assistance and verification |
 | `test_main.py` | Automated test cases |
 
